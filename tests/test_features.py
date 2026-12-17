@@ -57,3 +57,18 @@ def test_hrv_on_synthetic_ecg_is_plausible():
     out = extract_model2_features(ws)
     assert 60 < out["ecg_hr_bpm"] < 80
     assert out["rmssd_ms"] is not None and out["rmssd_ms"] > 0
+
+
+def test_ecg_ignored_when_pads_off():
+    rng = np.random.default_rng(7)
+    good = [parse_window(synthetic_window("ACCEPT_READING", s, rng)) for s in range(1, 4)]
+    assert extract_model2_features(good)["n_rr"] > 0
+    off = []
+    for s in range(1, 4):
+        p = synthetic_window("ACCEPT_READING", s, rng)
+        p["ecg_lo"] = "1" * len(p["ecg"])
+        off.append(parse_window(p))
+    assert extract_model2_features(off)["n_rr"] == 0          # no ECG values from loose pads
+    from features import segment_heart_rates
+    r = segment_heart_rates(off)
+    assert r["ecg_hr_bpm"] is None and r["ppg_hr_bpm"] is not None   # PPG still works

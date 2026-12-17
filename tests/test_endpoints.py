@@ -75,3 +75,14 @@ def test_feature_order_mismatch_refuses_to_start(cfg):
     from app import create_app
     with pytest.raises(SystemExit):
         create_app(cfg)
+
+
+
+def test_leads_off_does_not_block_ppg_by_default(cfg):
+    cfg.REQUIRE_ECG_LEADS, cfg.LEADS_OFF_MAX_FRACTION = False, 0.6     # config.example.py defaults
+    from app import create_app
+    c = create_app(cfg).test_client()
+    p = synthetic_window("ACCEPT_READING", 1, np.random.default_rng(1))
+    p["ecg_lo"] = "1" * len(p["ecg"])
+    d = c.post("/predict", json=p).get_json()
+    assert d["source"] != "rule" or d["prediction"] != "REPOSITION_SENSOR"

@@ -62,6 +62,11 @@
 
 // ---------------- Basic local checks (NOT machine learning) ----------
 #define FINGER_IR_THRESHOLD 50000UL  // IR DC level below this = no finger (tune from the max30102_test)
-#define LEADS_OFF_FRACTION  0.5f     // >50% of the last second had LO+/LO- HIGH -> "leads off"
+// ECG "leads off" (the AD8232 LO+ / LO- pins). Made tolerant: short blips are ignored,
+// and ECG pads are NOT needed for the PPG finger reading.
+#define ECG_USE_LO_PINS        1      // 0 = ignore LO+/LO- completely (use if the LO wires are unreliable)
+#define LEADS_OFF_FRACTION     0.8f   // more than 80% of the last second with a pad off ...
+#define LEADS_OFF_HOLD_MS      3000   // ... for 3 s in a row before it counts as "leads off"
+#define ECG_WARNING_FULLSCREEN 0      // 0 = only a small "NO ECG" tag; 1 = big warning screen
 
 #define FW_VERSION "0.1.0-untested"

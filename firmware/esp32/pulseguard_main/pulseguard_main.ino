@@ -189,6 +189,8 @@ void loop() {
   static uint32_t lastDebug = 0;
   if (millis() - lastDebug > 5000) {
     lastDebug = millis();
+    Serial.printf("[ECG] LO+=%d LO-=%d leadsOff=%.0f%% (1 = that pad is off)\n",
+                  digitalRead(PIN_ECG_LO_PLUS), digitalRead(PIN_ECG_LO_MINUS), g_local.leads_off_frac * 100.0f);
     Serial.printf("[DBG] screen=%s heap=%lu minHeap=%lu dropped=%lu lastSeq=%lu rtt=%lu ms\n",
                   currentScreenName(), (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap(),
                   (unsigned long)g_windowsDropped, (unsigned long)g_lastCompletedSeq, (unsigned long)g_lastRttMs);

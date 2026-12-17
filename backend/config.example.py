@@ -16,8 +16,8 @@ DATA_DIR = ROOT / "backend" / "data"                   # live logs, health sessi
 
 WINDOW_SECONDS = 4
 STALE_AFTER_S = 10                 # dashboard marks the result "stale" after this
-REQUIRE_ECG_LEADS = True           # leads off -> REPOSITION_SENSOR by rule (not ML)
-LEADS_OFF_MAX_FRACTION = 0.2       # more than 20% of the window with a pad off = leads off
+REQUIRE_ECG_LEADS = False          # True = ECG pads off forces REPOSITION_SENSOR. False = PPG works without pads
+LEADS_OFF_MAX_FRACTION = 0.6       # more than 60% of the 4 s window with a pad off = leads off
 
 HEALTH_CHECK_SECONDS = 60          # good (ACCEPT) data needed for one health check (1-2 minutes is fine)
 HEALTH_CHECK_MAX_SECONDS = 180     # give up after this long -> HEALTH_FAILED

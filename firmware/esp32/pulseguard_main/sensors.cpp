@@ -120,8 +120,9 @@ static uint8_t maxReadFifo(uint32_t* red, uint32_t* ir, uint8_t maxSamples, bool
 void ecgInit() {
   analogReadResolution(12);                          // 0..4095
   analogSetPinAttenuation(PIN_ECG_OUT, ADC_11db);    // measure up to ~3.1 V
-  pinMode(PIN_ECG_LO_PLUS, INPUT);
-  pinMode(PIN_ECG_LO_MINUS, INPUT);
+  // Pull-down: if a LO wire is loose, the pin reads "pads OK" instead of random "leads off".
+  pinMode(PIN_ECG_LO_PLUS, INPUT_PULLDOWN);
+  pinMode(PIN_ECG_LO_MINUS, INPUT_PULLDOWN);
 }
 
 // ------------------------- window hand-over ---------------------------
@@ -172,7 +173,11 @@ static void ecgTask(void*) {
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(ECG_PERIOD_MS));   // steady 4 ms rhythm
     int16_t v = (int16_t)analogRead(PIN_ECG_OUT);
+#if ECG_USE_LO_PINS
     uint8_t lo = (digitalRead(PIN_ECG_LO_PLUS) ? 1 : 0) | (digitalRead(PIN_ECG_LO_MINUS) ? 2 : 0);
+#else
+    uint8_t lo = 0;                 // LO pins ignored (config.h)
+#endif
     uint32_t now = millis();
 
     // running "leads off" fraction for the local warning screen

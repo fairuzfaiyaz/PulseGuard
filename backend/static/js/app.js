@@ -161,7 +161,7 @@ function renderLive(d) {
   setStatus("stMax", s.max30102 ? "OK" : "missing", s.max30102 ? "ok" : "bad");
   setStatus("stMpu", s.mpu6050 ? "OK" : "missing", s.mpu6050 ? "ok" : "bad");
   const off = dev.leads_off_fraction;
-  setStatus("stPads", off === undefined ? "--" : off > 0.2 ? "LEADS OFF" : "OK", off > 0.2 ? "bad" : "ok");
+  setStatus("stPads", off === undefined ? "--" : off > 0.6 ? "NO ECG (PPG only)" : "OK", off > 0.6 ? "warn" : "ok");
   setStatus("stFinger", dev.finger_present ? "present" : "not detected", dev.finger_present ? "ok" : "warn");
   setStatus("stLast", `${Math.round(d.now - (dev.last_packet_at || d.now))} s ago`, d.stale ? "warn" : "ok");
   setStatus("stRtt", dev.rtt_ms ? `${dev.rtt_ms} ms` : "--", "");

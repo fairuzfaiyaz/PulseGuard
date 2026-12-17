@@ -24,7 +24,7 @@
 | IR jumps to 262143 (maximum) | Saturated: too much light. Lower the LED current (e.g. 0x0F) or ADC range 16384 |
 | ECG flat at 0 or 4095 | Wrong pin (must be GPIO34), AD8232 not powered, OUTPUT not connected |
 | ECG very noisy | Cables moving, old pads, person talking/moving, USB laptop on charger (also a safety issue!). Use the power bank |
-| "LEADS OFF" though pads are on | Dry skin or old pads, wrong colour-to-position, LO+/LO- wires swapped with OUTPUT |
+| "LEADS OFF" / "NO ECG" though pads are on | Fresh gel pads, clean skin (wipe, let dry), all 3 pads snapped on (RA red, LA yellow, RL green). Check LO+ goes to GPIO 32, LO- to 33, OUTPUT to 34. Serial Monitor prints `[ECG] LO+=.. LO-=..` every 5 s: 1 = that pad is off. If the ECG wave looks fine but LO stays 1, set `ECG_USE_LO_PINS 0` in `config.h` |
 | LEDs do not light | Reversed LED (long leg to the GPIO side), resistor too big, wrong GPIO |
 | A switch "presses itself" | Switch wired to 3V3 instead of GND, or legs rotated 90° on the breadboard |
 

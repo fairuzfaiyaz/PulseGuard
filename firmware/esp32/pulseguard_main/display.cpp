@@ -31,6 +31,8 @@ static volatile Screen currentScreen = SCR_CONNECTING;
 static volatile uint8_t resultPage = 0;
 static volatile uint32_t resultPageChangedMs = 0;
 static volatile uint32_t dismissedResultSeq = 0;   // results the user closed with Switch 2
+static bool ecgOff = false;        // true only after leads were off for LEADS_OFF_HOLD_MS
+static uint32_t leadsOffSinceMs = 0;
 
 const char* currentScreenName() { return SCREEN_NAMES[currentScreen]; }
 
@@ -176,6 +178,7 @@ static void screenWarning(const char* title, const char* l1, const char* l2, uin
 static void screenLive(const ServerReply& r, uint32_t now, NetState net) {
   const char* tag = "";
   if (strcmp(r.status, "TEST") == 0) tag = "TEST";
+  else if (ecgOff) tag = "NO ECG";               // PPG still works without the pads
   else if (strcmp(r.source, "rule_baseline") == 0) tag = "RULE";
   drawStatusBar("Signal check", net, tag);
 
@@ -290,7 +293,19 @@ static void screenConnectingFrame(const char* what, uint32_t now) {
 }
 
 // ----------------------------- choosing a screen ------------------------
+
+static void updateEcgOff(const LocalChecks& lc, uint32_t now) {
+  if (lc.leads_off_frac > LEADS_OFF_FRACTION) {
+    if (leadsOffSinceMs == 0) leadsOffSinceMs = now ? now : 1;
+    ecgOff = (now - leadsOffSinceMs) >= LEADS_OFF_HOLD_MS;
+  } else {
+    leadsOffSinceMs = 0;
+    ecgOff = false;
+  }
+}
+
 static Screen chooseScreen(const ServerReply& r, NetState net, const LocalChecks& lc, uint32_t now) {
+  updateEcgOff(lc, now);
   if (!g_sensors.max30102 && !g_sensors.mpu6050) return SCR_SENSOR_ERROR;
   if (net == NET_WIFI_LOST || net == NET_WIFI_CONNECTING) return SCR_WIFI_LOST;
   if (net == NET_PC_OFFLINE) return SCR_PC_OFFLINE;
@@ -300,7 +315,9 @@ static Screen chooseScreen(const ServerReply& r, NetState net, const LocalChecks
   if (strcmp(r.phase, "HEALTH_DONE") != 0) dismissedResultSeq = 0;      // a new check can show results again
   if (!g_sensors.max30102) return SCR_SENSOR_ERROR;
   if (lc.ir_level < FINGER_IR_THRESHOLD) return SCR_NO_FINGER;
-  if (lc.leads_off_frac > LEADS_OFF_FRACTION) return SCR_LEADS_OFF;
+#if ECG_WARNING_FULLSCREEN
+  if (ecgOff) return SCR_LEADS_OFF;
+#endif
   if (!fresh) return SCR_STALE;
   if (strcmp(r.phase, "HEALTH_WAIT") == 0) return SCR_HEALTH_WAIT;
   if (strcmp(r.phase, "HEALTH_RUNNING") == 0) return SCR_HEALTH_RUNNING;

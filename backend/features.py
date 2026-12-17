@@ -197,8 +197,18 @@ def concat(run: list[Window], attr: str) -> np.ndarray:
     return np.concatenate(parts) if parts else np.array([])
 
 
+# Windows where the ECG pads were off for more than this share are left out of every
+# ECG calculation (ECG HR, HRV, Model 2). PPG values still use them.
+ECG_LEADS_OFF_LIMIT = 0.6
+
+
+def ecg_ok_windows(windows: list[Window]) -> list[Window]:
+    return [w for w in windows if w.leads_off_fraction <= ECG_LEADS_OFF_LIMIT]
+
+
 def extract_model2_features(windows: list[Window]) -> dict:
     """ECG HR, SDNN and RMSSD over several windows (gaps handled by contiguous_runs)."""
+    windows = ecg_ok_windows(windows)
     if not windows:
         return {"ecg_hr_bpm": None, "sdnn_ms": None, "rmssd_ms": None, "n_rr": 0}
     fs = windows[0].fs["ecg"]
@@ -213,16 +223,18 @@ def segment_heart_rates(windows: list[Window]) -> dict:
     fs_p, fs_e = windows[0].fs["ppg"], windows[0].fs["ecg"]
     ppg_hrs, ecg_hrs, spo2s = [], [], []
     for run in contiguous_runs(windows):
-        ir, red, ecg = concat(run, "ppg_ir"), concat(run, "ppg_red"), concat(run, "ecg")
+        ir, red = concat(run, "ppg_ir"), concat(run, "ppg_red")
         h = ppg_heart_rate(ir, fs_p)
         if h is not None:
             ppg_hrs.append((h, ir.size))
-        e = ecg_heart_rate(ecg, fs_e)
-        if e is not None:
-            ecg_hrs.append((e, ecg.size))
         s = spo2_estimate(red, ir, fs_p)
         if s is not None:
             spo2s.append(s)
+    for run in contiguous_runs(ecg_ok_windows(windows)):   # ECG only where the pads were on
+        ecg = concat(run, "ecg")
+        e = ecg_heart_rate(ecg, fs_e)
+        if e is not None:
+            ecg_hrs.append((e, ecg.size))
 
     def weighted(vals):
         if not vals:

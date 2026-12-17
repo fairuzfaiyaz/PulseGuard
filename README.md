@@ -36,14 +36,12 @@ Cheap pulse sensors give confident numbers even when the finger is moving or bad
 <td width="33%" valign="top">
 
 ### 🫀 Three sensors, one board
-
 PPG (MAX30102), single-lead ECG (AD8232) and motion (MPU6050) on **one ESP32**, sampled by real-time **FreeRTOS** tasks on two cores.
 
 </td>
 <td width="33%" valign="top">
 
 ### 🧠 Two ML models
-
 **Model 1** grades every 4-second window: *accept, keep still, reposition, repeat*.
 **Model 2** says *rested / not rested* from ECG heart rate and HRV.
 
@@ -51,7 +49,6 @@ PPG (MAX30102), single-lead ECG (AD8232) and motion (MPU6050) on **one ESP32**, 
 <td width="33%" valign="top">
 
 ### 📊 Live dashboard
-
 Dark glass UI with live waves, a guided **60-second health check**, history, CSV export and a **PDF report**, all served from your laptop.
 
 </td>
@@ -60,21 +57,18 @@ Dark glass UI with live waves, a guided **60-second health check**, history, CSV
 <td valign="top">
 
 ### 💡 Explained advice
-
 Health and lifestyle tips with a **priority**, a **"why"** and a **verified source** (WHO, CDC, AHA, NHS, FDA). Emergency banner with **999**.
 
 </td>
 <td valign="top">
 
 ### 📶 Rides out Wi-Fi drops
-
 The ESP32 keeps the last few windows while Wi-Fi is down and sends them when it comes back. Old results are never shown as new.
 
 </td>
 <td valign="top">
 
 ### 🔒 Private by design
-
 Local Wi-Fi only. No cloud, no accounts, no paid services. Secrets and raw health data never enter Git.
 
 </td>
@@ -115,7 +109,7 @@ sequenceDiagram
 <img src="docs/assets/signals.svg" alt="PPG, ECG and motion signals (illustration)" width="100%"/>
 
 | Signal | Sensor | Used for |
-| --- | --- | --- |
+|---|---|---|
 | **PPG** (red + IR light) | MAX30102 | Heart rate, signal quality, experimental SpO2 (uncalibrated) |
 | **ECG** (single lead) | AD8232 | Reference heart rate, HRV (SDNN, RMSSD), Model 2 |
 | **Motion** (accel + gyro) | MPU6050 | Detecting movement that spoils a reading |
@@ -175,7 +169,7 @@ cd backend
 python app.py
 ```
 
-Open **<http://localhost:5000>**. No hardware yet? In a second window (venv active, in `PulseGuard`), run:
+Open **http://localhost:5000**. No hardware yet? In a second window (venv active, in `PulseGuard`), run:
 
 ```powershell
 python tools\fake_esp32.py
@@ -211,7 +205,6 @@ python -m pytest -q
 
 > [!CAUTION]
 > The AD8232 module has **no electrical isolation**.
->
 > - Pads go on a person **only** while the ESP32 runs from a **power bank**.
 > - Take the pads **off before** plugging in USB.
 > - Healthy, consenting adults only. **No pacemakers** or other implanted devices.
@@ -240,7 +233,7 @@ PulseGuard/
 <summary><b>📌 Pin map</b></summary>
 
 | Part | Pin | GPIO |
-| --- | --- | --- |
+|---|---|---|
 | I2C bus (OLED, MAX30102, MPU6050) | SDA / SCL | 21 / 22 |
 | MPU6050 | INT | 23 |
 | AD8232 | OUTPUT · LO+ · LO− | 34 · 32 · 33 |
@@ -255,7 +248,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 <summary><b>🌐 Server endpoints</b></summary>
 
 | Method | Path | Purpose |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/health` | Is the server alive? |
 | GET | `/status` | Uptime, models loaded, counters, device, recording |
 | POST | `/predict` | ESP32 sends a window, gets the answer |
@@ -273,7 +266,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 ## 📚 Documentation
 
 | | |
-| --- | --- |
+|---|---|
 | 📘 [START_TO_END_GUIDE.md](START_TO_END_GUIDE.md) | From the unopened box to the demo, for beginners |
 | 📝 [Proposal amendment](docs/proposal_amendment.md) | What changed from the approved proposal, and why |
 | 🏗️ [System architecture](docs/system_architecture.md) | Tasks, memory, diagrams |
@@ -290,7 +283,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 ## 🧭 Project status
 
 | Part | Status |
-| --- | --- |
+|---|---|
 | Firmware (main + 8 test sketches + communication test) | ✅ Written · ✅ compiles · ⏳ not yet run on the team's hardware |
 | Laptop server, dashboard, PDF report | ✅ Written · ✅ automated tests pass (synthetic data) |
 | ML notebook | ✅ Written · ⏳ waiting for real recordings |
