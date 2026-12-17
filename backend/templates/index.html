@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseGuard Dashboard</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/heart.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+</head>
+<body>
+  <div id="replayBanner" class="banner replay hidden">REPLAY - recorded session, not live</div>
+  <div id="syntheticBanner" class="banner synthetic hidden">SYNTHETIC TEST DATA - NOT A RESULT</div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4 6.4 4c2.2 0 3.7 1.3 4.6 2.6.9-1.3 2.4-2.6 4.6-2.6 4 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+      <div>
+        <h1>PulseGuard</h1>
+        <p>Signal-quality &amp; health check prototype</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="live" class="active">Live</button>
+      <button data-tab="check">Health check</button>
+      <button data-tab="results">Results</button>
+      <button data-tab="history">History</button>
+      <button data-tab="collect">Data collection</button>
+      <button data-tab="device">Device</button>
+    </nav>
+    <div class="conn" id="connPill"><span class="dot"></span><span id="connText">Waiting for ESP32</span></div>
+  </header>
+
+  <main>
+    <!-- ============================ LIVE ============================ -->
+    <section id="tab-live" class="tab active">
+      <div class="grid live-grid">
+        <div class="card hr-card">
+          <div class="card-title">Heart rate</div>
+          <div class="hr-wrap">
+            <svg id="beatHeart" class="beat-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4 6.4 4c2.2 0 3.7 1.3 4.6 2.6.9-1.3 2.4-2.6 4.6-2.6 4 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+            <div><span id="hrValue" class="hr-value">--</span><span class="unit">bpm</span></div>
+          </div>
+          <div class="sub" id="hrSub">ECG -- | PPG --</div>
+          <div class="sub" id="spo2Sub">SpO2 -- % <span class="tag warn">experimental, uncalibrated</span></div>
+        </div>
+
+        <div class="card quality-card">
+          <div class="card-title">Signal quality</div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fg" id="qualityRing"/>
+            </svg>
+            <div class="ring-text"><span id="qualityValue">--</span><small>%</small></div>
+          </div>
+          <div class="reco" id="recoBox">
+            <div class="reco-label" id="recoLabel">Waiting...</div>
+            <div class="reco-src" id="recoSrc"></div>
+          </div>
+        </div>
+
+        <div class="card status-card">
+          <div class="card-title">Device</div>
+          <ul class="status-list">
+            <li><span>Wi-Fi signal</span><b id="stRssi">--</b></li>
+            <li><span>MAX30102 (PPG)</span><b id="stMax">--</b></li>
+            <li><span>MPU6050 (motion)</span><b id="stMpu">--</b></li>
+            <li><span>ECG pads</span><b id="stPads">--</b></li>
+            <li><span>Finger</span><b id="stFinger">--</b></li>
+            <li><span>Last packet</span><b id="stLast">--</b></li>
+            <li><span>Round trip (ESP32)</span><b id="stRtt">--</b></li>
+            <li><span>Server processing</span><b id="stProc">--</b></li>
+          </ul>
+        </div>
+
+        <div class="card wide">
+          <div class="card-title">ECG <small>(AD8232, 250 Hz, raw ADC)</small></div>
+          <div class="chart-box"><canvas id="ecgChart"></canvas></div>
+        </div>
+        <div class="card wide">
+          <div class="card-title">PPG <small>(MAX30102 IR, 100 Hz, inverted so beats point up)</small></div>
+          <div class="chart-box"><canvas id="ppgChart"></canvas></div>
+        </div>
+        <div class="card wide">
+          <div class="card-title">Motion <small>(MPU6050 acceleration magnitude, g)</small></div>
+          <div class="chart-box small"><canvas id="motionChart"></canvas></div>
+        </div>
+      </div>
+      <p class="note">Charts play each 4-second window back in real time, so they run about one window behind the sensors.</p>
+    </section>
+
+    <!-- ======================== HEALTH CHECK ======================== -->
+    <section id="tab-check" class="tab">
+      <div class="stepper" id="stepper">
+        <div class="step active" data-step="1"><span>1</span>Form</div>
+        <div class="step" data-step="2"><span>2</span>Place sensors</div>
+        <div class="step" data-step="3"><span>3</span>Sit still</div>
+        <div class="step" data-step="4"><span>4</span>Results</div>
+      </div>
+
+      <div class="card" id="step1">
+        <div class="card-title">Short health form <small>(adults 18+ only, anonymous)</small></div>
+        <form id="healthForm" class="form-grid">
+          <label>Anonymous user ID <input name="user_id" required pattern="[A-Za-z0-9_-]{1,32}" placeholder="e.g. U01 (no names)"></label>
+          <label>Age (years) <input name="age" type="number" min="18" max="120" required></label>
+          <label>Height (cm) <input name="height_cm" type="number" min="100" max="250" step="0.1" required></label>
+          <label>Weight (kg) <input name="weight_kg" type="number" min="25" max="300" step="0.1" required></label>
+          <label>Usual sleep (hours/night) <input name="sleep_hours" type="number" min="0" max="24" step="0.5" required></label>
+          <label>Water (glasses/day) <input name="water_glasses" type="number" min="0" max="40" required></label>
+          <label>Caffeinated drinks/day <input name="caffeine_drinks" type="number" min="0" max="30" required>
+            <small>cups of coffee or tea, cans of energy drink</small></label>
+          <label>Smoking
+            <select name="smoking" required>
+              <option value="never">Never</option><option value="former">Former</option><option value="current">Current</option>
+            </select></label>
+          <label>Exercise (minutes/week) <input name="exercise_min_week" type="number" min="0" max="3000" required></label>
+          <label>Stress level: <b id="stressOut">3</b>/5 <input name="stress_level" type="range" min="1" max="5" value="3"></label>
+          <fieldset>
+            <legend>Known conditions</legend>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="heart_condition">Heart condition</label>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="breathing_condition">Breathing condition (e.g. asthma)</label>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="high_blood_pressure">High blood pressure</label>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="diabetes">Diabetes</label>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="pregnancy">Pregnancy</label>
+            <label class="chk"><input type="checkbox" name="known_conditions" value="other">Other</label>
+          </fieldset>
+          <fieldset>
+            <legend>Symptoms right now</legend>
+            <label class="chk danger"><input type="checkbox" name="symptoms" value="chest_pain">Chest pain</label>
+            <label class="chk danger"><input type="checkbox" name="symptoms" value="fainting">Fainting / nearly fainting</label>
+            <label class="chk danger"><input type="checkbox" name="symptoms" value="severe_breathing_difficulty">Severe difficulty breathing</label>
+            <label class="chk"><input type="checkbox" name="symptoms" value="palpitations">Palpitations</label>
+            <label class="chk"><input type="checkbox" name="symptoms" value="dizziness">Dizziness</label>
+          </fieldset>
+          <div class="form-actions">
+            <div id="formErrors" class="errors"></div>
+            <button type="submit" class="btn primary">Continue</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card hidden" id="emergencyCard">
+        <div class="emergency">
+          <h2>Seek medical help immediately</h2>
+          <p>Stop the measurement. Call <b>999</b> (Bangladesh national emergency service) or go to the nearest hospital emergency department now. PulseGuard cannot check these symptoms.</p>
+        </div>
+      </div>
+
+      <div class="card hidden" id="step2">
+        <div class="card-title">Place the sensors</div>
+        <ol class="howto">
+          <li><b>Safety:</b> the ESP32 runs on the <b>power bank only</b>. No USB cable to a laptop or charger.</li>
+          <li>Stick the 3 ECG pads (RA, LA, RL) as practised. Check the pads screen on the OLED says OK.</li>
+          <li>Rest your index fingertip gently on the MAX30102. Do not press hard.</li>
+          <li>Sit, back supported, hand resting on the table.</li>
+        </ol>
+        <div class="row">
+          <button class="btn primary" id="btnStartCheck">Start (or press Switch 1)</button>
+          <button class="btn ghost" id="btnCancelCheck">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="step3">
+        <div class="card-title">Sit still and breathe normally</div>
+        <div class="countdown">
+          <svg class="beat-heart big" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4 6.4 4c2.2 0 3.7 1.3 4.6 2.6.9-1.3 2.4-2.6 4.6-2.6 4 0 6 4.4 4.4 7.7C19.5 16.4 12 21 12 21z"/></svg>
+          <div class="count-num"><span id="countNum">--</span><small>s left</small></div>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <p class="sub" id="checkHint">Only good-quality seconds count. If the signal is poor the countdown pauses.</p>
+        <button class="btn ghost" id="btnCancelRun">Cancel</button>
+      </div>
+
+      <div class="card hidden" id="stepFailed">
+        <div class="card-title">Health check stopped</div>
+        <p id="failedText"></p>
+        <button class="btn primary" id="btnRetry">Try again</button>
+      </div>
+    </section>
+
+    <!-- =========================== RESULTS ========================== -->
+    <section id="tab-results" class="tab">
+      <div id="resultsEmpty" class="card"><p>No health check finished yet. Use the <b>Health check</b> tab.</p></div>
+      <div id="resultsBody" class="hidden">
+        <div id="resEmergency" class="card hidden"><div class="emergency"><h2>Seek medical help immediately</h2><p id="resEmergencyText"></p></div></div>
+        <div class="grid metrics">
+          <div class="card metric"><div class="card-title">Resting HR (ECG)</div><div class="metric-val" id="mHr">--</div><div class="sub">bpm, usual adult range 60-100</div></div>
+          <div class="card metric"><div class="card-title">HR (PPG)</div><div class="metric-val" id="mPpg">--</div><div class="sub">bpm, finger sensor</div></div>
+          <div class="card metric"><div class="card-title">HRV RMSSD</div><div class="metric-val" id="mRmssd">--</div><div class="sub">ms (60 s, rough)</div></div>
+          <div class="card metric"><div class="card-title">Resting state</div><div class="metric-val small" id="mRested">--</div><div class="sub">Model 2</div></div>
+          <div class="card metric"><div class="card-title">SpO2</div><div class="metric-val" id="mSpo2">--</div><div class="sub"><span class="tag warn">experimental, uncalibrated</span></div></div>
+          <div class="card metric"><div class="card-title">Quality</div><div class="metric-val" id="mQuality">--</div><div class="sub" id="mQualitySub">% windows accepted</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Your advice <small>(most important first)</small></div>
+          <div id="adviceList" class="advice-list"></div>
+        </div>
+        <div class="row">
+          <a class="btn primary" id="pdfLink" href="#">Download PDF report</a>
+          <button class="btn ghost" id="btnNewCheck">New health check</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== HISTORY ========================== -->
+    <section id="tab-history" class="tab">
+      <div class="card">
+        <div class="row">
+          <label>Anonymous user ID <select id="histUser"></select></label>
+          <a class="btn ghost" id="histCsv" href="#">Export CSV</a>
+        </div>
+        <div class="chart-box tall"><canvas id="histChart"></canvas></div>
+        <table class="table" id="histTable"><thead><tr><th>Date</th><th>HR (ECG)</th><th>RMSSD</th><th>State</th><th>Quality</th><th>Report</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- ======================= DATA COLLECTION ====================== -->
+    <section id="tab-collect" class="tab">
+      <div class="grid two">
+        <div class="card">
+          <div class="card-title">Record labelled data <small>(see docs/dataset_protocol.md)</small></div>
+          <form id="recForm" class="form-grid one">
+            <label>Participant ID <input name="participant_id" required pattern="[A-Za-z0-9_-]{1,32}" placeholder="P01 (never a name)"></label>
+            <label>Protocol
+              <select name="protocol" id="recProtocol">
+                <option value="M1">Model 1 - signal quality</option>
+                <option value="M2">Model 2 - resting state</option>
+              </select></label>
+            <label>Condition (this IS the label) <select name="condition" id="recCondition"></select></label>
+            <label>Repetition <input name="repetition" type="number" min="1" max="20" value="1"></label>
+            <label>Notes <input name="notes" maxlength="200" placeholder="optional, no personal details"></label>
+            <div class="row">
+              <button type="submit" class="btn primary" id="btnRecStart">Start recording</button>
+              <button type="button" class="btn danger" id="btnRecStop">Stop</button>
+            </div>
+            <div id="recErrors" class="errors"></div>
+          </form>
+          <div class="rec-status" id="recStatus">Not recording</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recordings &amp; REPLAY</div>
+          <p class="sub">REPLAY plays back one of your own real recordings through the live pipeline (demo backup). The dashboard shows a large REPLAY label.</p>
+          <div class="row">
+            <select id="replaySelect"></select>
+            <button class="btn ghost" id="btnReplay">Start replay</button>
+            <button class="btn ghost" id="btnReplayStop">Stop</button>
+          </div>
+          <table class="table small" id="recTable"><thead><tr><th>Recording</th><th>Condition</th><th>Windows</th></tr></thead><tbody></tbody></table>
+          <a class="btn ghost" href="/api/export/live_log.csv">Export live log (CSV)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ DEVICE ========================== -->
+    <section id="tab-device" class="tab">
+      <div class="grid two">
+        <div class="card"><div class="card-title">ESP32</div><pre id="devJson" class="json"></pre></div>
+        <div class="card"><div class="card-title">Server &amp; models</div><pre id="srvJson" class="json"></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="disclaimer">
+    PulseGuard is an <b>educational student prototype, not a medical device</b>. It does not diagnose disease or give medicine advice.
+    SpO2 is experimental and uncalibrated. Blood pressure is not measured. In an emergency call 999.
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

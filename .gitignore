@@ -1,0 +1,34 @@
+# ---- secrets: NEVER commit ----
+secrets.h
+backend/config.py
+.env
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- participant / health data: NEVER commit real raw data ----
+ml/dataset/raw/*
+!ml/dataset/raw/.gitkeep
+ml/dataset/processed/*
+!ml/dataset/processed/.gitkeep
+ml/dataset/synthetic/
+backend/data/
+
+# ---- synthetic test outputs (not results) ----
+ml/models/SYNTHETIC_test_only/
+ml/results/SYNTHETIC_test_only/
+
+# ---- Arduino / OS / editors ----
+build/
+*.bin
+*.elf
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
