@@ -1,6 +1,6 @@
 ,0
-feature_extraction_ms_per_window,4.34
-model1_inference_ms,0.1278
+feature_extraction_ms_per_window,4.3
+model1_inference_ms,0.1435
 model1_file_bytes,5668.0
 model1_tree_depth,4.0
 model1_leaves,12.0
