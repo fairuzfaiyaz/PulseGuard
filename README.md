@@ -17,7 +17,9 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?logo=scikitlearn&logoColor=white)
 ![Chart.js](https://img.shields.io/badge/Chart.js-4.6-FF6384?logo=chartdotjs&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-22c55e)
-![Status](https://img.shields.io/badge/Hardware%20test-pending-f59e0b)
+![Prototype](https://img.shields.io/badge/Prototype-working-22c55e)
+![Data](https://img.shields.io/badge/Data%20collection-done-22c55e)
+![Results](https://img.shields.io/badge/Results-published-8b5cf6)
 
 **A single-board health monitor that checks its own signal quality before it trusts a reading.**
 
@@ -36,12 +38,14 @@ Cheap pulse sensors give confident numbers even when the finger is moving or bad
 <td width="33%" valign="top">
 
 ### 🫀 Three sensors, one board
+
 PPG (MAX30102), single-lead ECG (AD8232) and motion (MPU6050) on **one ESP32**, sampled by real-time **FreeRTOS** tasks on two cores.
 
 </td>
 <td width="33%" valign="top">
 
 ### 🧠 Two ML models
+
 **Model 1** grades every 4-second window: *accept, keep still, reposition, repeat*.
 **Model 2** says *rested / not rested* from ECG heart rate and HRV.
 
@@ -49,6 +53,7 @@ PPG (MAX30102), single-lead ECG (AD8232) and motion (MPU6050) on **one ESP32**, 
 <td width="33%" valign="top">
 
 ### 📊 Live dashboard
+
 Dark glass UI with live waves, a guided **60-second health check**, history, CSV export and a **PDF report**, all served from your laptop.
 
 </td>
@@ -57,18 +62,21 @@ Dark glass UI with live waves, a guided **60-second health check**, history, CSV
 <td valign="top">
 
 ### 💡 Explained advice
+
 Health and lifestyle tips with a **priority**, a **"why"** and a **verified source** (WHO, CDC, AHA, NHS, FDA). Emergency banner with **999**.
 
 </td>
 <td valign="top">
 
 ### 📶 Rides out Wi-Fi drops
+
 The ESP32 keeps the last few windows while Wi-Fi is down and sends them when it comes back. Old results are never shown as new.
 
 </td>
 <td valign="top">
 
 ### 🔒 Private by design
+
 Local Wi-Fi only. No cloud, no accounts, no paid services. Secrets and raw health data never enter Git.
 
 </td>
@@ -109,7 +117,7 @@ sequenceDiagram
 <img src="docs/assets/signals.svg" alt="PPG, ECG and motion signals (illustration)" width="100%"/>
 
 | Signal | Sensor | Used for |
-|---|---|---|
+| --- | --- | --- |
 | **PPG** (red + IR light) | MAX30102 | Heart rate, signal quality, experimental SpO2 (uncalibrated) |
 | **ECG** (single lead) | AD8232 | Reference heart rate, HRV (SDNN, RMSSD), Model 2 |
 | **Motion** (accel + gyro) | MPU6050 | Detecting movement that spoils a reading |
@@ -151,7 +159,62 @@ flowchart LR
 - PPG heart rate checked against ECG with a **Bland–Altman** plot.
 - The server **refuses to start** if a saved model's feature order doesn't match the code.
 
-> **No results yet.** The team hasn't collected any data, so there are no accuracy numbers. The notebook fills `ml/results/` only from your own recordings. Synthetic data exists only to test the code and is always labelled **SYNTHETIC: NOT A RESULT**.
+> **First results are in, from a small pilot.** See **[📊 Results](#-results-pilot-round)** below and the full write-up in **[docs/results.md](docs/results.md)**. Synthetic data is only used to test the code and is always labelled **SYNTHETIC: NOT A RESULT**.
+
+---
+
+## 🖥️ Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/PulseGuard_Screenshots/01_PulseGuard_Live_Dashboard.png" alt="Live dashboard"/><br/><sub><b>Live</b>: heart rate, signal quality from Model 1, device status and the three live signals</sub></td>
+<td width="50%"><img src="docs/PulseGuard_Screenshots/06_PulseGuard_Results.png" alt="Health check results"/><br/><sub><b>Results</b>: health check summary with advice, reasons and sources</sub></td>
+</tr>
+<tr>
+<td><img src="docs/PulseGuard_Screenshots/02_PulseGuard_HealthCheck_Step1_Form.png" alt="Health form"/><br/><sub><b>Health check, step 1</b>: lifestyle form (every field is used by a rule)</sub></td>
+<td><img src="docs/PulseGuard_Screenshots/05_PulseGuard_HealthCheck_Step3_Sit_Still_Measuring.png" alt="Measuring"/><br/><sub><b>Health check, step 3</b>: only accepted windows count towards the 60 s</sub></td>
+</tr>
+<tr>
+<td><img src="docs/PulseGuard_Screenshots/08_PulseGuard_Data_Collection.png" alt="Data collection"/><br/><sub><b>Data collection</b>: labelled recordings for training</sub></td>
+<td><img src="docs/PulseGuard_Screenshots/09_PulseGuard_Device_Status.png" alt="Device status"/><br/><sub><b>Device</b>: sensor and connection status</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+| | |
+| --- | --- |
+| ![Place sensors](docs/PulseGuard_Screenshots/03_PulseGuard_HealthCheck_Step2_Place_Sensors.png) | ![Paused](docs/PulseGuard_Screenshots/04_PulseGuard_HealthCheck_Step3_Sit_Still_Paused.png) |
+| Step 2: place the sensors | Step 3: the countdown pauses when the signal is bad |
+| ![History](docs/PulseGuard_Screenshots/07_PulseGuard_History.png) | |
+| History of health checks | |
+
+</details>
+
+---
+
+## 📊 Results (pilot round)
+
+First recordings, 18 December 2026. **Small pilot: read the limits before quoting a number.** Full details: [docs/results.md](docs/results.md).
+
+| What | Result | How much to trust it |
+| --- | --- | --- |
+| End-to-end system (ESP32 → laptop → OLED/LEDs/dashboard) | ✅ Works, round trip ≈ 143 ms | Measured |
+| Laptop processing per window | 4.3 ms features + 0.14 ms Model 1 | Measured |
+| Model 1, rule baseline (person-wise) | Accuracy 0.50, macro-F1 0.34 | ⚠️ Data mostly from 1 person |
+| Model 1, PPG + motion tree (person-wise) | Accuracy 0.35, macro-F1 0.15 | ⚠️ Did not beat the rules yet |
+| Model 2, rested / not rested | 5/5 correct | ❌ Only 5 segments from 2 people: not a result |
+| PPG vs ECG heart rate | Mean difference 36 bpm | ❌ ECG had 50 Hz mains hum |
+
+<table>
+<tr>
+<td width="60%"><img src="ml/results/model1_confusion_matrices.png" alt="Model 1 confusion matrices"/></td>
+<td width="40%"><img src="ml/results/bland_altman_hr.png" alt="Bland-Altman PPG vs ECG"/></td>
+</tr>
+</table>
+
+**What we learned:** the PPG features clearly separate good and bad finger placement, but (1) Model 1 needs data from more people, (2) the MPU6050 must move with the finger to detect motion, and (3) the ECG needs less mains interference (charger unplugged, fresh pads, right-leg pad, short twisted wires). These are the goals of the next data round.
 
 ---
 
@@ -169,7 +232,7 @@ cd backend
 python app.py
 ```
 
-Open **http://localhost:5000**. No hardware yet? In a second window (venv active, in `PulseGuard`), run:
+Open **<http://localhost:5000>**. No hardware yet? In a second window (venv active, in `PulseGuard`), run:
 
 ```powershell
 python tools\fake_esp32.py
@@ -205,6 +268,7 @@ python -m pytest -q
 
 > [!CAUTION]
 > The AD8232 module has **no electrical isolation**.
+>
 > - Pads go on a person **only** while the ESP32 runs from a **power bank**.
 > - Take the pads **off before** plugging in USB.
 > - Healthy, consenting adults only. **No pacemakers** or other implanted devices.
@@ -223,17 +287,20 @@ PulseGuard/
 │  └─ communication_test/   ESP32 → laptop test message
 ├─ backend/                 Flask server, signal processing, models, rules, PDF, dashboard
 ├─ ml/notebooks/            training notebook (LOSO, baselines, Bland–Altman)
-├─ ml/dataset · models · results/   empty until you collect data
+├─ ml/dataset/raw/          recorded sessions (P01–P09)
+├─ ml/models/               trained Model 1 + Model 2 (.joblib)
+├─ ml/results/              confusion matrices, trees, Bland–Altman, scores
 ├─ tools/                   synthetic data + fake ESP32 (code testing only)
 ├─ tests/                   pytest suite
-└─ docs/                    architecture, wiring, protocol, ML, rules, troubleshooting
+├─ docs/PulseGuard_Screenshots/   dashboard screenshots
+└─ docs/                    architecture, wiring, protocol, ML, rules, results, troubleshooting
 ```
 
 <details>
 <summary><b>📌 Pin map</b></summary>
 
 | Part | Pin | GPIO |
-|---|---|---|
+| --- | --- | --- |
 | I2C bus (OLED, MAX30102, MPU6050) | SDA / SCL | 21 / 22 |
 | MPU6050 | INT | 23 |
 | AD8232 | OUTPUT · LO+ · LO− | 34 · 32 · 33 |
@@ -248,7 +315,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 <summary><b>🌐 Server endpoints</b></summary>
 
 | Method | Path | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/health` | Is the server alive? |
 | GET | `/status` | Uptime, models loaded, counters, device, recording |
 | POST | `/predict` | ESP32 sends a window, gets the answer |
@@ -266,7 +333,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 ## 📚 Documentation
 
 | | |
-|---|---|
+| --- | --- |
 | 📘 [START_TO_END_GUIDE.md](START_TO_END_GUIDE.md) | From the unopened box to the demo, for beginners |
 | 📝 [Proposal amendment](docs/proposal_amendment.md) | What changed from the approved proposal, and why |
 | 🏗️ [System architecture](docs/system_architecture.md) | Tasks, memory, diagrams |
@@ -275,6 +342,7 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 | 🧪 [Dataset protocol](docs/dataset_protocol.md) | Consent, sessions, labels |
 | 🤖 [ML pipeline](docs/ml_pipeline.md) | Features, models, evaluation |
 | 💡 [Health rules](docs/health_rules.md) | Every rule with its source |
+| 📊 [Results](docs/results.md) | Pilot results, honest limits and the plan for round 2 |
 | 🛠️ [Troubleshooting](docs/troubleshooting.md) | When something doesn't work |
 | ✅ [Evaluation checklist](docs/evaluation_checklist.md) · 📄 [Paper outline](docs/research_paper_outline.md) · 🔎 [Reference check](docs/references_check.md) | |
 
@@ -283,12 +351,14 @@ All parts run on **3.3 V** with a common ground. Each LED has its own resistor.
 ## 🧭 Project status
 
 | Part | Status |
-|---|---|
-| Firmware (main + 8 test sketches + communication test) | ✅ Written · ✅ compiles · ⏳ not yet run on the team's hardware |
-| Laptop server, dashboard, PDF report | ✅ Written · ✅ automated tests pass (synthetic data) |
-| ML notebook | ✅ Written · ⏳ waiting for real recordings |
-| Data collection | ⏳ Not started |
-| Results (accuracy, latency) | ⏳ None yet: only from real measurements |
+| --- | --- |
+| Hardware (ESP32 + MAX30102 + AD8232 + MPU6050 + OLED + LEDs) | ✅ Built and running |
+| Firmware (main + test sketches) | ✅ Running on the board |
+| Laptop server, dashboard, health check, PDF report | ✅ Working with the real device |
+| Data collection | ✅ Done: 23 recordings, 9 participant IDs |
+| Model 1 and Model 2 | ✅ Trained and loaded by the server |
+| Results | ✅ Published in [docs/results.md](docs/results.md), with their limits |
+| Known limits | ⚠️ Model 1 data mostly from one person · ECG affected by 50 Hz mains hum · Model 2 from 5 segments |
 
 > The design changed from the approved proposal: **one ESP32** instead of several, with ML on the laptop. See the **[proposal amendment](docs/proposal_amendment.md)**.
 

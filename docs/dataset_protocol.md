@@ -58,11 +58,15 @@ Write each decision in a log (`ml/dataset/discard_log.md`): recording ID, reason
 > * I agree to wear 3 sticky ECG pads and to rest a fingertip on a light sensor while sitting, and (Model 2 only) to do 2 minutes of light stepping.
 > * The device runs on a battery power bank. I may feel nothing; if my skin itches or hurts, I will say so and the pads will be removed.
 > * My data will be stored only with an anonymous code (e.g. P03). My name will not be stored with the data and will not appear in any report.
-> * Anonymous recordings may be used in the course report and presentation. Raw recordings will not be published online.
+> * Anonymous recordings (coded, no name) will be used in the course report and presentation **and published in the project's public GitHub repository**, together with my answers to the health form (age, height, weight, lifestyle).
 > * I can **stop at any time** without giving a reason, and ask for my recordings to be deleted until the report is submitted.
 >
 > Participant code: ______  Signature: ____________  Date: ________
 > Group member present: ____________
 
 ## 8. Data protection
-Raw recordings stay on the group's laptop, in `ml/dataset/raw/` (git-ignored). Do not upload them to GitHub or a public drive. Publish only aggregated results (tables, plots) and, if you want, the trained model files (they contain no raw signals).
+The group decided to publish the anonymous recordings in the public GitHub repository (`ml/dataset/raw/`, `backend/data/`).
+* Use only codes (`P01`...), never names, in every ID and notes field.
+* Every participant must sign the consent form **above** (it says the data is published). Participants who signed the older form
+  (which said "raw recordings will not be published online") should be asked again; if someone says no, delete their folder and push.
+* Secrets (`secrets.h`, Wi-Fi password) are still never committed.
