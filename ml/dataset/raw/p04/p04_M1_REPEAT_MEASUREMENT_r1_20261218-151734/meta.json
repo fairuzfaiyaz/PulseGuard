@@ -1,0 +1,12 @@
+{
+  "recording_id": "p04_M1_REPEAT_MEASUREMENT_r1_20261218-151734",
+  "participant_id": "p04",
+  "protocol": "M1",
+  "condition": "REPEAT_MEASUREMENT",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T15:17:34",
+  "stopped_at": "2026-12-18T15:18:17",
+  "n_windows": 10,
+  "synthetic": false
+}

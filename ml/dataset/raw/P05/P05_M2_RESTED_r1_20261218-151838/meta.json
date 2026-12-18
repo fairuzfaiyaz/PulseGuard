@@ -1,0 +1,12 @@
+{
+  "recording_id": "P05_M2_RESTED_r1_20261218-151838",
+  "participant_id": "P05",
+  "protocol": "M2",
+  "condition": "RESTED",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T15:18:38",
+  "stopped_at": "2026-12-18T15:19:27",
+  "n_windows": 12,
+  "synthetic": false
+}

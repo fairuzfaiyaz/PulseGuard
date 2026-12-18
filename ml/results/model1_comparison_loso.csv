@@ -1,0 +1,4 @@
+system,accuracy,macro_precision,macro_recall,macro_F1
+(a) Rule baseline,0.5,0.44,0.383,0.344
+(b) PPG-only Decision Tree,0.466,0.174,0.237,0.193
+(c) PPG + MPU6050 Decision Tree,0.345,0.134,0.18,0.153

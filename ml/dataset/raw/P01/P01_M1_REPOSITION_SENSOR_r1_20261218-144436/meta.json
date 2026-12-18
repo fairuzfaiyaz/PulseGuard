@@ -1,0 +1,12 @@
+{
+  "recording_id": "P01_M1_REPOSITION_SENSOR_r1_20261218-144436",
+  "participant_id": "P01",
+  "protocol": "M1",
+  "condition": "REPOSITION_SENSOR",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T14:44:36",
+  "stopped_at": "2026-12-18T14:45:40",
+  "n_windows": 16,
+  "synthetic": false
+}

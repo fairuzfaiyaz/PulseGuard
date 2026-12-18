@@ -1,0 +1,12 @@
+{
+  "recording_id": "P01_M1_KEEP_STILL_r1_20261218-144206",
+  "participant_id": "P01",
+  "protocol": "M1",
+  "condition": "KEEP_STILL",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T14:42:06",
+  "stopped_at": "2026-12-18T14:43:09",
+  "n_windows": 15,
+  "synthetic": false
+}

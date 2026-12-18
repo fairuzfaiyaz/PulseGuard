@@ -1,0 +1,12 @@
+{
+  "recording_id": "P1_M1_ACCEPT_READING_r1_20261218-143602",
+  "participant_id": "P1",
+  "protocol": "M1",
+  "condition": "ACCEPT_READING",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T14:36:02",
+  "stopped_at": "2026-12-18T14:36:09",
+  "n_windows": 0,
+  "synthetic": false
+}

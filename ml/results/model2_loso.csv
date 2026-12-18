@@ -1,0 +1,2 @@
+system,accuracy,macro_precision,macro_recall,macro_F1
+Model 2 Decision Tree (LOSO),1.0,1.0,1.0,1.0

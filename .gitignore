@@ -1,27 +1,31 @@
+# =====================================================================
+# PulseGuard .gitignore
+# This version UPLOADS your recordings, trained models and results.
+# Keep the GitHub repository PRIVATE: the consent form told participants
+# that raw recordings will not be published online.
+# =====================================================================
+
 # ---- secrets: NEVER commit ----
 secrets.h
 backend/config.py
 .env
 
-# ---- Python ----
+# ---- Python environment and caches (huge, rebuilt with pip) ----
 .venv/
 venv/
+backend/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
 
-# ---- participant / health data: NEVER commit real raw data ----
-ml/dataset/raw/*
-!ml/dataset/raw/.gitkeep
-ml/dataset/processed/*
-!ml/dataset/processed/.gitkeep
+# ---- synthetic test data (NOT results, never upload) ----
 ml/dataset/synthetic/
-backend/data/
-
-# ---- synthetic test outputs (not results) ----
 ml/models/SYNTHETIC_test_only/
 ml/results/SYNTHETIC_test_only/
+
+# ---- discarded (bad) recordings ----
+ml/dataset/discarded/
 
 # ---- Arduino / OS / editors ----
 build/
@@ -32,3 +36,8 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- If you ever make the repository PUBLIC, remove the # from these 3 lines first ----
+# ml/dataset/raw/*
+# !ml/dataset/raw/.gitkeep
+# backend/data/

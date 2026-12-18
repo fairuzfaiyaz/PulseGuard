@@ -1,0 +1,12 @@
+{
+  "recording_id": "P08_M2_NOT_RESTED_r1_20261218-152326",
+  "participant_id": "P08",
+  "protocol": "M2",
+  "condition": "NOT_RESTED",
+  "repetition": 1,
+  "notes": "",
+  "started_at": "2026-12-18T15:23:26",
+  "stopped_at": "2026-12-18T15:24:48",
+  "n_windows": 21,
+  "synthetic": false
+}
